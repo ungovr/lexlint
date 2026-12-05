@@ -5,6 +5,25 @@ the plugin in your client to get the newest. In Claude Code that is
 `claude plugin update lexlint@lexlint`, then restart your session. The bundle
 is published at https://github.com/ungovr/lexlint
 
+## 1.87.0 (2026-12-04)
+
+- Five new values for `activities` say whether the software sells goods:
+  `sells_goods` (sells physical goods and takes the order, online, by phone or
+  for delivery, a marketplace checkout included) and four kinds of
+  age-restricted goods under it, `sells_tobacco_nicotine`, `sells_alcohol`,
+  `sells_weapons_ammunition` and `sells_other_age_restricted_goods`. They are
+  roles, the seller's facts, so the skill asks the developer rather than
+  reading them from the code. A kind implies `sells_goods`; `sells_goods`
+  alone reaches no kind, since each law on selling age-restricted goods at a
+  distance binds the sellers of the kinds it names. A marketplace whose
+  checkout takes the order declares the kinds its sellers list; a listings
+  board, or an app that buys goods for its user, declares none.
+- A profile that declares `sells_goods` or a kind is asked about each kind it
+  neither declares nor lists in `activities_left_out`, by `set_profile`'s
+  `next` and by the form on a client that shows one. Until then the laws that
+  bind sellers of those kinds are not reported, and an `info` coverage line,
+  `<slug>:goods-kind-undeclared`, counts them in each place that holds one.
+
 ## 1.86.0 (2026-11-22)
 
 - The merge now keeps a finding's triage when its identifier gains or loses a

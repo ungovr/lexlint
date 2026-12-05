@@ -84,7 +84,9 @@
                      "generates_audio",
                      "provides_general_purpose_ai_model", "is_frontier_developer",
                      "serves_education_institutions", "serves_k12_schools",
-                     "serves_higher_education"]
+                     "serves_higher_education",
+                     "sells_goods", "sells_tobacco_nicotine", "sells_alcohol",
+                     "sells_weapons_ammunition", "sells_other_age_restricted_goods"]
           }
         },
         "activities_left_out": {

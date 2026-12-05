@@ -84,6 +84,26 @@ each it is not in `activities_left_out`. An unanswered role reaches nothing,
 and each jurisdiction holding a law that binds it has an `info` coverage line,
 `<slug>:model-role-undeclared`, counting those laws.
 
+**Does it sell goods?** Five more roles say so: `sells_goods` (sells physical
+goods and takes the order, online, by phone or for delivery, a marketplace
+checkout included) and four kinds of age-restricted goods under it:
+`sells_tobacco_nicotine` (e-cigarettes, vapes and their liquids included),
+`sells_alcohol`, `sells_weapons_ammunition` (firearms, BB devices, ammunition
+or less lethal weapons) and `sells_other_age_restricted_goods` (fireworks,
+aerosol paint or etching cream, nitrous oxide or ephedrine supplements). A
+kind implies `sells_goods`, but `sells_goods` alone reaches no kind: each law
+on selling age-restricted goods at a distance binds the sellers of the kinds
+its text names. A marketplace whose checkout takes the order declares the
+kinds its sellers list; a listings board where buyer and seller deal directly
+declares none, and so does an app or agent that buys goods for its user, since
+the law binds the seller. When the profile declares `sells_goods` or a kind,
+ask which of the four kinds the software sells, the developer's answer and
+never the code's, and record every answer: each kind it sells goes in
+`activities`, each it does not in `activities_left_out`. An unanswered kind
+reaches nothing, and each jurisdiction holding a law that binds its sellers
+has an `info` coverage line, `<slug>:goods-kind-undeclared`, counting those
+laws.
+
 **Which license class?** `provides_financial_services` has six children, one
 per license class whose rulebook does not cross into the others: `is_bank` (a
 deposit-taker), `is_lender` (anyone who regularly extends or arranges credit as
