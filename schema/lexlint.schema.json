@@ -86,7 +86,8 @@
                      "serves_education_institutions", "serves_k12_schools",
                      "serves_higher_education",
                      "sells_goods", "sells_tobacco_nicotine", "sells_alcohol",
-                     "sells_weapons_ammunition", "sells_other_age_restricted_goods"]
+                     "sells_weapons_ammunition", "sells_other_age_restricted_goods",
+                     "is_dao"]
           }
         },
         "activities_left_out": {

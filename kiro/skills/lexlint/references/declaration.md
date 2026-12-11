@@ -104,6 +104,16 @@ reaches nothing, and each jurisdiction holding a law that binds its sellers
 has an `info` coverage line, `<slug>:goods-kind-undeclared`, counting those
 laws.
 
+**Is it a DAO?** One more role, `is_dao`: the project is a decentralized
+autonomous organization, or has elected a blockchain-based status a statute
+grants (Vermont's blockchain-based LLC may run on a blockchain with no smart
+contract governing it), or operates the smart contracts that govern such an
+organization, whatever its law calls it (DAO LLC, DUNA, decentralized
+organization, blockchain-based LLC). It is the developer's answer, never the
+code's: a repository that deploys smart contracts does not make its maker a
+DAO, so the row is always `ask`. It reaches the conditions DAO statutes set on
+the organization's code, and it implies nothing.
+
 **Which license class?** `provides_financial_services` has six children, one
 per license class whose rulebook does not cross into the others: `is_bank` (a
 deposit-taker), `is_lender` (anyone who regularly extends or arranges credit as

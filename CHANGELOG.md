@@ -5,6 +5,17 @@ the plugin in your client to get the newest. In Claude Code that is
 `claude plugin update lexlint@lexlint`, then restart your session. The bundle
 is published at https://github.com/ungovr/lexlint
 
+## 1.89.0 (2026-12-10)
+
+- A new value for `activities`, `is_dao`, says the project is a decentralized
+  autonomous organization, or has elected a blockchain-based status a statute
+  grants, or operates the smart contracts that govern such an organization,
+  whatever its law calls it (DAO LLC, DUNA, decentralized organization,
+  blockchain-based LLC). It is a role, a fact about the organization, so the
+  skill asks the developer rather than reading it from the code. It reaches
+  the conditions DAO statutes set on the organization's code, such as
+  Wyoming's.
+
 ## 1.87.0 (2026-12-04)
 
 - Five new values for `activities` say whether the software sells goods:
