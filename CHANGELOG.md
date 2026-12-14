@@ -5,6 +5,20 @@ the plugin in your client to get the newest. In Claude Code that is
 `claude plugin update lexlint@lexlint`, then restart your session. The bundle
 is published at https://github.com/ungovr/lexlint
 
+## 1.90.0 (2026-12-14)
+
+- The skill reads your code more closely when LexCode is not installed. Each
+  activity now has a card in `references/activities.md`, in the activity
+  registry's own words: what it reaches, what it does not reach, and what in
+  the code counts as evidence. The declaration step points to the cards
+  instead of carrying its own definitions.
+- The declaration step says how to read the code. It takes inventory first,
+  reads declaration files such as `PrivacyInfo.xcprivacy` and
+  `AndroidManifest.xml` whole, and reads each area for what is present and
+  for what was not asked. Before the table is shown, every `include` gets a
+  second check: whose code does it, is it on, and does the card exclude it.
+  Under the table, one line says what was read and what was not.
+
 ## 1.89.0 (2026-12-10)
 
 - A new value for `activities`, `is_dao`, says the project is a decentralized
