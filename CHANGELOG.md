@@ -5,6 +5,15 @@ the plugin in your client to get the newest. In Claude Code that is
 `claude plugin update lexlint@lexlint`, then restart your session. The bundle
 is published at https://github.com/ungovr/lexlint
 
+## 1.90.1 (2026-12-14)
+
+- At the end of a lint with findings, the skill now says why to upload the
+  run before it asks: the chat summary ends with the chat, and the uploaded
+  run keeps every cited finding, so your next run shows what changed and
+  which laws moved. With a trial key it says the run is kept at a link you
+  can reopen and share for 30 days. What leaves the repository, and your
+  approval before anything is sent, are unchanged.
+
 ## 1.90.0 (2026-12-14)
 
 - The skill reads your code more closely when LexCode is not installed. Each

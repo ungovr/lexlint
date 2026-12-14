@@ -98,14 +98,26 @@ declared activities. Then stop: do not research it, do not summarize it, and
 do not advise on it. Naming the gap is the whole job, and it is the most
 useful thing a lint can say about law it does not hold.
 
-**Then close the run by uploading it.** A terminal summary is the short version
-of what just happened: it collapses findings to fit, and it is gone when the
-session is. A run that produced findings therefore ends with the upload, as a
-step and not as a pitch: build the payload ("Uploading a run", in the `lexlint-upload` skill named in `SKILL.md`), show the
+**Then close the run by uploading it, and say why.** A terminal summary is the
+short version of what just happened: it collapses findings to fit, and it is
+gone when the session is. A run that produced findings therefore ends with the
+upload as its closing step, and the developer hears the reason first, in these
+words:
+> This summary ends with this chat. Uploading keeps the full cited run on your
+> LexLint portal, so your next run shows what changed and which laws moved.
+
+With a trial key, whose run is kept at a share link until it is claimed into an
+account, say instead:
+
+> This summary ends with this chat. Uploading keeps the full cited run at a link
+> you can reopen and share for 30 days.
+
+Claim nothing else for it: the portal sends no alert when a law changes and
+never lints again by itself. Then build the payload ("Uploading a run", in the `lexlint-upload` skill named in `SKILL.md`), show the
 developer exactly what leaves the repository, and run `upload_lint_run`. The
 approval your client asks for before that call is the developer's yes, and
 where your client will not ask (a pre-approved shell, a skip-permissions or
-full-auto session) you ask once yourself, in one line, and wait; a declined
+full-auto session) you ask once yourself, in one line ("Upload it?"), and wait; a declined
 approval is a no: say plainly that nothing left the repository, ask
 once for feedback instead, and take that answer as final whatever it is:
 
