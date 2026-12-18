@@ -5,6 +5,20 @@ the plugin in your client to get the newest. In Claude Code that is
 `claude plugin update lexlint@lexlint`, then restart your session. The bundle
 is published at https://github.com/ungovr/lexlint
 
+## 1.91.0 (2026-12-18)
+
+- Two new values for `activities`, both roles: `makes_medical_devices` (the
+  company places a medical device on a market under its own name, software
+  that is or is part of one included) and `makes_health_record_systems` (it
+  makes an electronic health record system or certified health IT). Whether
+  software is a device turns on its intended purpose, so the skill asks the
+  developer rather than reading it from the code, whenever the profile
+  declares health records, health care decisions or a mental health chatbot.
+  An app that claims to connect to a health record system counts as making
+  one. A hospital that only holds patient records declares neither. The laws
+  that turn on them are not tagged with them yet, so declaring either reaches
+  nothing until they are.
+
 ## 1.90.1 (2026-12-14)
 
 - At the end of a lint with findings, the skill now says why to upload the

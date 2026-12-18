@@ -115,6 +115,26 @@ code's: a repository that deploys smart contracts does not make its maker a
 DAO, so the row is always `ask`. It reaches the conditions DAO statutes set on
 the organization's code, and it implies nothing.
 
+**Is it a medical device, or a health record system?** Two more roles, each
+standing alone: `makes_medical_devices` (the company places a medical device on
+a market under its own name, software that is a device or part of one
+included) and `makes_health_record_systems` (it makes an electronic health
+record system or certified health IT that providers or patients use). Ask
+whenever the profile declares `handles_health_records`,
+`health_care_decisions` or `deploys_mental_health_chatbot`, or a declaration
+file hints at it, and record both answers: each it is goes in `activities`,
+each it is not in `activities_left_out`. It is the developer's answer, never
+the code's: whether software is a device turns on its intended purpose, which
+no code read can see, so the row is always `ask`. A product that is both
+declares both. An app that claims to connect to (be interoperable with) a
+health record system counts as making one, so it declares
+`makes_health_record_systems`; a device that claims that interoperability
+declares both roles. Using someone else's device, or running a record system
+for patients, is not making one: a hospital declares `handles_health_records`
+and no maker role, and a maker that holds no patient records declares its
+maker role and not `handles_health_records`. Neither role implies anything or
+is implied by anything.
+
 **Which license class?** `provides_financial_services` has six children, one
 per license class whose rulebook does not cross into the others: `is_bank` (a
 deposit-taker), `is_lender` (anyone who regularly extends or arranges credit as
@@ -532,7 +552,7 @@ line you read, or `LexCode` for a line its scan found. Under the table, one
 line says what was read and what was not, in this shape:
 
 ```text
-Read 14 files in api/, models/ and web/src/routes/. Not read: web/src/components/, scripts/. No card yet: relies_on_digital_identity, collects_e_signatures, ships_encryption, serves_sanctioned_destination, provides_cloud_services.
+Read 14 files in api/, models/ and web/src/routes/. Not read: web/src/components/, scripts/. No card yet: relies_on_digital_identity, collects_e_signatures, ships_encryption, serves_sanctioned_destination, provides_cloud_services, makes_medical_devices, makes_health_record_systems.
 ```
 
 **Four facts carry communications law, and each has a near neighbor.**

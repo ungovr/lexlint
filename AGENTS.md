@@ -92,17 +92,17 @@ Where a step differs by client, "Client setup" at the end of this section
 gives it per client, and no command from another client's entry is worth
 offering: it is a dead end at the moment the developer is already stuck.
 
-**Run `check_access` before anything else**, pass `client_version: "1.90.1"`.
+**Run `check_access` before anything else**, pass `client_version: "1.91.0"`.
 Do not pass `jurisdictions`, even on a re-run whose manifest already declares
 them: `check_access` spends this one request either way, and `set_profile`
 answers the same coverage question later, off its own separate request, so that
 is the one place to read it. Show the developer the result as one line:
 
 ```
-lexlint 1.90.1 · key: set · server: reachable · quota: 47 of 50 remaining, resets 17:00 PT
+lexlint 1.91.0 · key: set · server: reachable · quota: 47 of 50 remaining, resets 17:00 PT
 ```
 
-**That version string is yours and it is `1.90.1`.** State it, do not go looking
+**That version string is yours and it is `1.91.0`.** State it, do not go looking
 for it: it is checked against the bundle's own `plugin.json` before this file
 ships, and a version read out of a file at runtime is a version that can be
 read from the wrong tree.
@@ -184,7 +184,7 @@ the server could not count, never that none are left. Show it on the preflight
 line where the key would go:
 
 ```
-lexlint 1.90.1 · signs in when asked · free law lookups: 18 of 25 left, reset at UTC midnight
+lexlint 1.91.0 · signs in when asked · free law lookups: 18 of 25 left, reset at UTC midnight
 ```
 
 Do not ask anyone to sign in before a tool asks for it: a person who only came
@@ -303,7 +303,7 @@ question at all.
   the reason they came.
 
   ```
-  lexlint 1.4.0 · a newer LexLint (1.90.1) is available
+  lexlint 1.4.0 · a newer LexLint (1.91.0) is available
   ```
 
   There is no installed client to update: the tools are served remotely and
@@ -551,7 +551,7 @@ running, and never offer a command from another entry.
   this server does not read. Add two lines by hand to the
   `[mcp_servers.lexlint]` entry the command just wrote in
   `~/.codex/config.toml`:
-  `http_headers = { "X-API-Key" = "", "X-LexLint-Bundle" = "1.90.1" }` and
+  `http_headers = { "X-API-Key" = "", "X-LexLint-Bundle" = "1.91.0" }` and
   `env_http_headers = { "X-API-Key" = "UNGOVR_API_KEY" }`. `X-LexLint-Bundle`
   names the version of this procedure, so the server answers `get_law` in the
   shape this procedure reads; change it when you re-read a newer one. The
@@ -685,7 +685,7 @@ running, and never offer a command from another entry.
 
   Any client that speaks streamable HTTP works. Register that endpoint with an
   `X-API-Key` header carrying the key; an `Authorization` header is ignored.
-  Add an `X-LexLint-Bundle` header of `1.90.1`, the version of this procedure,
+  Add an `X-LexLint-Bundle` header of `1.91.0`, the version of this procedure,
   so the server answers `get_law` in the shape this procedure reads, and
   change it when you re-read a newer one. The server is stateless and holds no
   session of its own, so nothing has to be kept between calls.
@@ -1005,6 +1005,26 @@ organization, blockchain-based LLC). It is the developer's answer, never the
 code's: a repository that deploys smart contracts does not make its maker a
 DAO, so the row is always `ask`. It reaches the conditions DAO statutes set on
 the organization's code, and it implies nothing.
+
+**Is it a medical device, or a health record system?** Two more roles, each
+standing alone: `makes_medical_devices` (the company places a medical device on
+a market under its own name, software that is a device or part of one
+included) and `makes_health_record_systems` (it makes an electronic health
+record system or certified health IT that providers or patients use). Ask
+whenever the profile declares `handles_health_records`,
+`health_care_decisions` or `deploys_mental_health_chatbot`, or a declaration
+file hints at it, and record both answers: each it is goes in `activities`,
+each it is not in `activities_left_out`. It is the developer's answer, never
+the code's: whether software is a device turns on its intended purpose, which
+no code read can see, so the row is always `ask`. A product that is both
+declares both. An app that claims to connect to (be interoperable with) a
+health record system counts as making one, so it declares
+`makes_health_record_systems`; a device that claims that interoperability
+declares both roles. Using someone else's device, or running a record system
+for patients, is not making one: a hospital declares `handles_health_records`
+and no maker role, and a maker that holds no patient records declares its
+maker role and not `handles_health_records`. Neither role implies anything or
+is implied by anything.
 
 **Which license class?** `provides_financial_services` has six children, one
 per license class whose rulebook does not cross into the others: `is_bank` (a
@@ -1423,7 +1443,7 @@ line you read, or `LexCode` for a line its scan found. Under the table, one
 line says what was read and what was not, in this shape:
 
 ```text
-Read 14 files in api/, models/ and web/src/routes/. Not read: web/src/components/, scripts/. No card yet: relies_on_digital_identity, collects_e_signatures, ships_encryption, serves_sanctioned_destination, provides_cloud_services.
+Read 14 files in api/, models/ and web/src/routes/. Not read: web/src/components/, scripts/. No card yet: relies_on_digital_identity, collects_e_signatures, ships_encryption, serves_sanctioned_destination, provides_cloud_services, makes_medical_devices, makes_health_record_systems.
 ```
 
 **Four facts carry communications law, and each has a near neighbor.**
@@ -2016,8 +2036,9 @@ Signals: trl, peft, lightning, deepspeed, unsloth, axolotl, torchtune, keras, xg
 Path signals: training/, train/, ml/, notebooks/, models/
 
 `relies_on_digital_identity`, `collects_e_signatures`, `ships_encryption`,
-`serves_sanctioned_destination` and `provides_cloud_services` have no card
-yet. Where the declaration step defines one, that definition decides it.
+`serves_sanctioned_destination`, `provides_cloud_services`,
+`makes_medical_devices` and `makes_health_record_systems` have no card yet.
+Where the declaration step defines one, that definition decides it.
 
 **Show the developer the two lists before you send them**, and their
 `public_sector`, `public_sector_functions`, `regulated_sector`, `roles` and `flows`
@@ -2090,7 +2111,7 @@ run_lint(
   regulated_sector={"financial": "none"},  # likewise
   roles={"ai_system": ["deployer"], "personal_data": ["controller"]},  # likewise
   flows=[{"from": "eu", "to": "us", "data": "personal", "basis": "contract_clauses"}],  # likewise
-  client_version="1.90.1"
+  client_version="1.91.0"
 )
 ```
 
@@ -2182,7 +2203,8 @@ axis alone: `automated_outreach`, `places_automated_calls`, `sends_automated_tex
 `serves_education_institutions` and its levels `serves_k12_schools` and
 `serves_higher_education`, the goods role `sells_goods` and its kinds
 `sells_tobacco_nicotine`, `sells_alcohol`, `sells_weapons_ammunition` and
-`sells_other_age_restricted_goods`, the DAO role `is_dao`, the license classes
+`sells_other_age_restricted_goods`, the DAO role `is_dao`, the health maker
+roles `makes_medical_devices` and `makes_health_record_systems`, the license classes
 `is_bank`, `is_lender`, `is_insurer`, `is_securities_firm`,
 `is_payment_provider` and `is_crypto_asset_provider`. Those are ordinary
 declarations rather than exotic ones, so expect the case rather than treating
@@ -2686,13 +2708,13 @@ EPILOG = """\
 examples:
   one run_lint call, merged into the manifest in place:
     python3 %(prog)s lint.json --manifest lexlint.yml -o lexlint.yml \\
-        --run-at 2026-10-22 --tool 'lexlint 1.90.1' \\
+        --run-at 2026-10-22 --tool 'lexlint 1.91.0' \\
         --summary 'Six findings, five instruments, across three jurisdictions.'
 
   a split run of three calls, counted without writing anything:
     python3 %(prog)s lint-1.json lint-2.json lint-3.json \\
         --manifest lexlint.yml -o lexlint.yml \\
-        --run-at 2026-10-22 --tool 'lexlint 1.90.1' --dry-run
+        --run-at 2026-10-22 --tool 'lexlint 1.91.0' --dry-run
 
   On a python3 without PyYAML, run it as `uv run %(prog)s ...` with the same
   arguments: the script's own header declares the dependency.
@@ -3062,7 +3084,7 @@ def main():
                          "reads a clock")
     ap.add_argument("--tool", required=True,
                     help="this bundle's own name and version, written to "
-                         "lint.tool, such as 'lexlint 1.90.1'")
+                         "lint.tool, such as 'lexlint 1.91.0'")
     ap.add_argument("--summary",
                     help="the one sentence you author, written to lint.summary")
     ap.add_argument("-o", "--output", required=True,
@@ -3306,7 +3328,7 @@ shell:
 ```bash
 LEXLINT_TMP='<the directory mktemp -d printed>'
 python3 "$LEXLINT_TMP/merge.py" lint.json --manifest lexlint.yml -o lexlint.yml \
-    --run-at 2026-09-10 --tool 'lexlint 1.90.1' \
+    --run-at 2026-09-10 --tool 'lexlint 1.91.0' \
     --summary 'Six findings, five instruments, across three jurisdictions.'
 rm -r "$LEXLINT_TMP"
 ```
@@ -3324,7 +3346,7 @@ with a coverage warning in it that the declaration as a whole does not have.
 
 Four flags carry the run's own facts, because a script must not read them off
 a clock or invent them: `--run-at` is today's date, `--tool` is your own
-`lexlint 1.90.1`, and `--summary` is the one sentence you author.
+`lexlint 1.91.0`, and `--summary` is the one sentence you author.
 `--previous <path>` takes the triage from somewhere other than the manifest,
 which is the recovery above written to a file: make a private directory with
 `mktemp -d "${TMPDIR:-/tmp}/lexlint.XXXXXX"`, write `git show
@@ -4014,7 +4036,7 @@ cached either, for the same reason `lint.vanished` exists.
 prints:
 
 ```
-lexlint 1.90.1 · key: set · server: reachable · quota: 47 of 50 remaining, resets 17:00 PT
+lexlint 1.91.0 · key: set · server: reachable · quota: 47 of 50 remaining, resets 17:00 PT
 cache: 5 jurisdictions held, 1 refreshed
 ```
 
@@ -4125,7 +4147,7 @@ The shape:
      usage:    <the drafted summary, or "none: no lint ran this session">
      comments: <their words>
      client:   <the client you are running in, such as claude-code or codex>
-     version:  1.90.1
+     version:  1.91.0
    ```
 
    Editing is expected, not exceptional, and the payload shown last is the one
@@ -4254,7 +4276,7 @@ file:
   and the run has no opinion about them. Leave the argument out when no
   finding carries one. An id the run does not carry is refused, and that is
   right: the triage is another run's.
-- `client_version`: `1.90.1`, the bundle that ran the lint. The
+- `client_version`: `1.91.0`, the bundle that ran the lint. The
   bundle's own server entry sends it on every call as well, so the server
   has it either way.
 

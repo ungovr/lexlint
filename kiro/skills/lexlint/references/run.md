@@ -73,7 +73,7 @@ run_lint(
   regulated_sector={"financial": "none"},  # likewise
   roles={"ai_system": ["deployer"], "personal_data": ["controller"]},  # likewise
   flows=[{"from": "eu", "to": "us", "data": "personal", "basis": "contract_clauses"}],  # likewise
-  client_version="1.90.1"
+  client_version="1.91.0"
 )
 ```
 
@@ -165,7 +165,8 @@ axis alone: `automated_outreach`, `places_automated_calls`, `sends_automated_tex
 `serves_education_institutions` and its levels `serves_k12_schools` and
 `serves_higher_education`, the goods role `sells_goods` and its kinds
 `sells_tobacco_nicotine`, `sells_alcohol`, `sells_weapons_ammunition` and
-`sells_other_age_restricted_goods`, the DAO role `is_dao`, the license classes
+`sells_other_age_restricted_goods`, the DAO role `is_dao`, the health maker
+roles `makes_medical_devices` and `makes_health_record_systems`, the license classes
 `is_bank`, `is_lender`, `is_insurer`, `is_securities_firm`,
 `is_payment_provider` and `is_crypto_asset_provider`. Those are ordinary
 declarations rather than exotic ones, so expect the case rather than treating
