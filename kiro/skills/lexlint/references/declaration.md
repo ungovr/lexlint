@@ -502,8 +502,8 @@ evidence column is there so the developer can catch exactly that.
 
 Take inventory first: declaration files, manifests, entry points, data models,
 outbound hosts and the README. Then read by area (an API and its models, the
-jobs, the screens), with `references/activities.md` beside you for the cards
-that area can touch.
+jobs, the screens), with the activity cards (`references/activities.md`)
+beside you for the ones that area can touch.
 
 **Declaration files lead the inventory.** Some files exist to say what the
 software does: Apple's `PrivacyInfo.xcprivacy`, the permissions in an
@@ -527,9 +527,9 @@ part of the app fills) is a lead: note its file, its line and one question,
 and settle every lead before you show the table. An area that does none of it
 is a correct, empty result.
 
-**The second check.** Before the table is shown, check every `include`
-against the code you quoted, opening the file again when you need more, and
-look for the fact that makes the row false:
+**The second check.** Before the table is shown, check every `include` on an
+activity row against the code you quoted, opening the file again when you need
+more, and look for the fact that makes the row false:
 
 1. **Who does it.** The app's own shipped code, or a dependency that merely
    could, or a test, an example or developer tooling.
@@ -544,15 +544,18 @@ frontend loads the Sentry SDK". A wrong verdict costs something either way: a
 wrong `shows` returns findings for duties the app does not owe, and a wrong
 `does not show` leaves law unlinted, which reads as clean. A `leave out` gets
 a lighter check: write down the search behind it, and make sure no lead about
-that id is still open. Do not show the table while any `include` has not had
-its second check.
+that id is still open. Do not show the table while any activity row's
+`include` has not had its second check. A jurisdiction row and a role row do
+not take it: a market can rest on a store listing or a README alone, and a
+role is always `ask`, so those rows keep the evidence and the confirmation
+this step asks of them.
 
 In the table, each evidence cell names its source: `read by your agent` for a
 line you read, or `LexCode` for a line its scan found. Under the table, one
 line says what was read and what was not, in this shape:
 
 ```text
-Read 14 files in api/, models/ and web/src/routes/. Not read: web/src/components/, scripts/. No card yet: relies_on_digital_identity, collects_e_signatures, ships_encryption, serves_sanctioned_destination, provides_cloud_services, makes_medical_devices, makes_health_record_systems.
+Read 14 files in api/, models/ and web/src/routes/. Not read: web/src/components/, scripts/. No card yet: relies_on_digital_identity, collects_e_signatures, ships_encryption, serves_sanctioned_destination, provides_cloud_services.
 ```
 
 **Four facts carry communications law, and each has a near neighbor.**

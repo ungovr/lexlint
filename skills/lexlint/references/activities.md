@@ -392,6 +392,5 @@ Signals: trl, peft, lightning, deepspeed, unsloth, axolotl, torchtune, keras, xg
 Path signals: training/, train/, ml/, notebooks/, models/
 
 `relies_on_digital_identity`, `collects_e_signatures`, `ships_encryption`,
-`serves_sanctioned_destination`, `provides_cloud_services`,
-`makes_medical_devices` and `makes_health_record_systems` have no card yet.
-Where the declaration step defines one, that definition decides it.
+`serves_sanctioned_destination` and `provides_cloud_services` have no card
+yet. Where the declaration step defines one, that definition decides it.

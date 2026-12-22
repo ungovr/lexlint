@@ -5,6 +5,17 @@ the plugin in your client to get the newest. In Claude Code that is
 `claude plugin update lexlint@lexlint`, then restart your session. The bundle
 is published at https://github.com/ungovr/lexlint
 
+## 1.91.1 (2026-12-22)
+
+- Before it shows the declaration table, the skill checks each `include`
+  against the code a second time. That check now covers only the activity
+  rows, the ones the code can settle. A market proposed from a store listing
+  or a README, and a role, keep the evidence and the confirmation the step
+  already asks for.
+- `AGENTS.md` points to its own activity cards when it says to keep the cards
+  beside you while reading the code, instead of naming a file inside the skill
+  folder that a one-file setup does not have.
+
 ## 1.91.0 (2026-12-18)
 
 - Two new values for `activities`, both roles: `makes_medical_devices` (the
