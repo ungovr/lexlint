@@ -2,6 +2,10 @@
 
 # Step 1 in detail: read or create `lexlint.yml`
 
+**LexCode comes before you open any code**, package files and the README
+included: once you know whether there is a `lexlint.yml`, do the step headed
+"LexCode first" below, then read.
+
 Show each candidate as a table of three columns: the value, your evidence (a
 file and line, a store listing, a README sentence, or `none found`), and your
 call, `include`, `leave out` or `ask`. Then one question: confirm, or strike
@@ -465,22 +469,148 @@ aimed at minors at all. `ships_mobile_app` is almost every mobile developer.
 because product-security law binds the manufacturer of a product with digital
 elements.
 
-**When `lexcode` is installed, start from its evidence.** Run `lexcode version`
-from the repository root. When it succeeds, run `lexcode scan --json`, which
-prints an evidence record and writes nothing into the repository, and use it
-for the evidence column: under each candidate, list the record's lines for
-that id, `file:line` and the rule, three at most with a count of the rest.
+**LexCode first.** Before you open any code, run this at the repository root,
+as it stands. It drops from the search path every folder inside the repository
+(the whole git checkout around you) or a `node_modules` folder, moves to your
+home folder, then asks for LexCode and, failing that, for Node. Keep the outer
+parentheses, which leave your own shell as it was:
+
+```bash
+(
+\unset -f cd pwd 2>/dev/null || :
+REPO="$(\pwd -P)"
+case "$REPO" in (//*) REPO="${REPO#/}" ;; esac
+H="$(\cd ~ >/dev/null 2>&1 && \pwd -P)" || H=
+TOP="${REPO%/}" own=
+a="$TOP"
+while [ "$a" ]; do
+  [ -e "$a/.git" ] && { [ "$a" != "$H" ] || [ ! "$own" ]; } && TOP="$a"
+  [ -d "$a/.git" ] && own=1
+  a="${a%/*}"
+done
+ALL="$PATH:" NEW=
+while [ "$ALL" ]; do
+  d="${ALL%%:*}" ALL="${ALL#*:}"
+  case "$d/" in
+    (*/node_modules/*) continue ;;
+    (/?*) p="$(\cd "$d" >/dev/null 2>&1 && \pwd -P)" || continue ;;
+    (*) continue ;;
+  esac
+  case "$p/" in (/|//*|*:*|*/node_modules/*|"$TOP"/*) ;; (*) NEW="$NEW:$p" ;; esac
+done
+if [ "${npm_lifecycle_event+x}${npm_execpath+x}${npm_config_user_agent+x}" ]; then
+  echo "Nothing was started: a package manager started this session."
+elif [ ! "$NEW" ]; then
+  echo "Nothing was started: no folder on the search path is safe to use."
+else case "$H/" in
+  (/|//*|"$TOP"/*) echo "Nothing was started: the home folder is missing or inside the repository." ;;
+  (*) \cd "$H" >/dev/null 2>&1 && PATH="${NEW#:}" && { lexcode version || node --version; } ;;
+esac; fi
+)
+```
+
+When `lexcode version` answers, LexCode is installed: run the scan below. When
+only `node` answers, or neither does, it is missing. `Nothing was started`,
+with its reason, means the command could not be sure what would run: say that
+line, make no offer, and read the code yourself. With no shell, skip this step
+and read the code yourself.
+
+**When it is missing, offer to run it.** Offer only when all of these
+hold: this run builds the declaration from scratch, with no manifest at the
+repository root or named in the request; the run has no scope, because the scan
+reads the whole repository; the developer is there to answer; `node` answered
+20 or later; and your client has not said that its network is off or that it
+cannot write outside the project. Ask it alone, before you read any code, and wait:
+
+> LexCode is LexLint's free code scanner. Run before I read, it lists, by file
+> and line, where this code does things LexLint checks for, such as recording a
+> voice or tracking a device. It can catch something I would miss, and it gives
+> you evidence to hold my answers against. It runs on your machine and your
+> code is not sent anywhere. I would run it once with `npx`, which downloads it
+> and its scan engine (about 50 MB, 300 MB on disk) into a cache in your home
+> folder and adds nothing to this project. That takes under a minute for a
+> small app and a few minutes for a very large one. Shall I run it?
+
+**The scan**, for an installed LexCode or on a yes, run at the repository root
+as it stands. It guards as the look does and starts from the home folder:
+npx is **never run from inside the repository**, because npm obeys a project's
+own `.npmrc` and a local package of the same name, so from inside, the
+repository chooses what runs. When the home folder is inside the repository, or
+npm or another package manager started this session (it can pass the project's
+npm settings on), it starts nothing and says so.
+
+```bash
+(
+\unset -f cd pwd 2>/dev/null || :
+REPO="$(\pwd -P)"
+case "$REPO" in (//*) REPO="${REPO#/}" ;; esac
+H="$(\cd ~ >/dev/null 2>&1 && \pwd -P)" || H=
+TOP="${REPO%/}" own=
+a="$TOP"
+while [ "$a" ]; do
+  [ -e "$a/.git" ] && { [ "$a" != "$H" ] || [ ! "$own" ]; } && TOP="$a"
+  [ -d "$a/.git" ] && own=1
+  a="${a%/*}"
+done
+ALL="$PATH:" NEW=
+while [ "$ALL" ]; do
+  d="${ALL%%:*}" ALL="${ALL#*:}"
+  case "$d/" in
+    (*/node_modules/*) continue ;;
+    (/?*) p="$(\cd "$d" >/dev/null 2>&1 && \pwd -P)" || continue ;;
+    (*) continue ;;
+  esac
+  case "$p/" in (/|//*|*:*|*/node_modules/*|"$TOP"/*) ;; (*) NEW="$NEW:$p" ;; esac
+done
+if [ "${npm_lifecycle_event+x}${npm_execpath+x}${npm_config_user_agent+x}" ]; then
+  echo "Nothing was started: a package manager started this session."
+elif [ ! "$NEW" ]; then
+  echo "Nothing was started: no folder on the search path is safe to use."
+else case "$H/" in
+  (/|//*|"$TOP"/*) echo "Nothing was started: the home folder is missing or inside the repository." ;;
+  (*) \cd "$H" >/dev/null 2>&1 && PATH="${NEW#:}" &&
+    if command -v lexcode >/dev/null; then lexcode scan --json "$REPO"
+    else npx --yes @ungovr/lexcode scan --json "$REPO"; fi ;;
+esac; fi
+)
+```
+
+Only the developer's own words are a yes, and a request that already said to
+use LexCode, or not to, is the answer. A no, a declined command prompt, or a
+reply that moves on is a no: read the code yourself and do not ask again this
+session. In a headless or CI session, or when another agent dispatched you, use
+an installed LexCode as above; when it is missing, say nothing about it and
+read the code yourself.
+
+**Give the scan ten minutes**, set on the command itself, because a large
+repository outlasts most clients' default limit, and take its output whole: a
+record cut short does not parse. If the default limit stopped it, run it once
+more with the limit raised. Where the limit cannot be raised, run it in
+the background and wait for it before you read. When it still fails, or its
+output does not parse or carries a `schema` other than
+`https://lexlint.io/lexcode/v1`, say so in one line with the reason and read
+the code yourself. Install nothing to make it work.
+
+**Say how to install it, once, in the report**, in two cases: you ran the scan
+through `npx`, or this run read code and you made no offer because it had a
+manifest or a scope. `npm install -g @ungovr/lexcode` installs LexCode, LexLint's
+free code scanner, and later runs start from its evidence without asking. Not
+in a headless or CI session.
+
+**Using the record.** A scan prints an evidence record and writes nothing into
+the repository. Use it for the evidence column: under each candidate, list the
+record's lines for that id, `file:line` and the rule, three at most with a
+count of the rest.
 **On a scoped run, use only the record's lines whose file is inside the
 scope**, judged the way scope judges a file you read (below): the scan reads
 the whole repository, and a line from outside the scope would put code into
 the evidence that the run says it did not read. A `performs` row reads "the
-code appears to perform it", an `enables` row "a dependency enables it". Show each `signals` row as "worth a look" with its
-location, never as a candidate marked `include`. A match is evidence for the
-question and never its answer: the call in every row is still yours to
-propose and the developer's to confirm, and an activity the record does not
-show can still be true. When `lexcode version` fails, say in one line that
-LexCode is not installed and that `npx @ungovr/lexcode scan --json` runs it without
-installing, then read the code yourself as below.
+code appears to perform it", an `enables` row "a dependency enables it". Show
+each `signals` row as "worth a look" with its location, never as a candidate
+marked `include`. A match is evidence for the question and never its answer:
+the call in every row is still yours to propose and the developer's to
+confirm, and an activity the record does not show can still be true. Read the
+code yourself as below, with or without a record.
 
 Read the code to build the candidate and its evidence, never to declare on
 the developer's behalf: the table is a proposal until they confirm it.

@@ -5,6 +5,30 @@ the plugin in your client to get the newest. In Claude Code that is
 `claude plugin update lexlint@lexlint`, then restart your session. The bundle
 is published at https://github.com/ungovr/lexlint
 
+## 1.92.0 (2026-12-22)
+
+- When LexCode, LexLint's free code scanner, is not installed, the skill now
+  says what it adds and offers to run it once before it reads your code. On a
+  yes it runs `npx @ungovr/lexcode scan --json` from your home folder, never
+  from inside the repository, and the scan's file and line evidence goes into
+  the declaration table, the same as with an installed copy. A no, or no
+  answer, leaves the lint as it was, and it does not ask again that session.
+- It asks only when it is building a declaration from scratch for the whole
+  repository. A run that reads code for another reason, because a `lexlint.yml`
+  is missing an answer or the run is limited to one path, names the install
+  command in its report instead. A headless or CI run is asked nothing.
+- Before it starts LexCode, Node or `npx`, the skill drops from the search
+  path every folder inside the repository (the whole git checkout around the
+  current folder) and every `node_modules` folder, and moves to your home
+  folder. A `.git` in your home folder is taken for your own dotfiles when the
+  project has a `.git` folder of its own.
+- It starts nothing, and reads the code itself, when npm or another package
+  manager started the session, when your home folder is inside the repository,
+  or when no safe folder is left on the search path.
+- A scan gets ten minutes, so a large repository is not cut off at a client's
+  default limit. When a scan fails, the skill says why in one line and reads
+  the code itself.
+
 ## 1.91.1 (2026-12-22)
 
 - Before it shows the declaration table, the skill checks each `include`

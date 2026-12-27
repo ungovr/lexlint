@@ -92,17 +92,17 @@ Where a step differs by client, "Client setup" at the end of this section
 gives it per client, and no command from another client's entry is worth
 offering: it is a dead end at the moment the developer is already stuck.
 
-**Run `check_access` before anything else**, pass `client_version: "1.91.1"`.
+**Run `check_access` before anything else**, pass `client_version: "1.92.0"`.
 Do not pass `jurisdictions`, even on a re-run whose manifest already declares
 them: `check_access` spends this one request either way, and `set_profile`
 answers the same coverage question later, off its own separate request, so that
 is the one place to read it. Show the developer the result as one line:
 
 ```
-lexlint 1.91.1 · key: set · server: reachable · quota: 47 of 50 remaining, resets 17:00 PT
+lexlint 1.92.0 · key: set · server: reachable · quota: 47 of 50 remaining, resets 17:00 PT
 ```
 
-**That version string is yours and it is `1.91.1`.** State it, do not go looking
+**That version string is yours and it is `1.92.0`.** State it, do not go looking
 for it: it is checked against the bundle's own `plugin.json` before this file
 ships, and a version read out of a file at runtime is a version that can be
 read from the wrong tree.
@@ -184,7 +184,7 @@ the server could not count, never that none are left. Show it on the preflight
 line where the key would go:
 
 ```
-lexlint 1.91.1 · signs in when asked · free law lookups: 18 of 25 left, reset at UTC midnight
+lexlint 1.92.0 · signs in when asked · free law lookups: 18 of 25 left, reset at UTC midnight
 ```
 
 Do not ask anyone to sign in before a tool asks for it: a person who only came
@@ -303,7 +303,7 @@ question at all.
   the reason they came.
 
   ```
-  lexlint 1.4.0 · a newer LexLint (1.91.1) is available
+  lexlint 1.4.0 · a newer LexLint (1.92.0) is available
   ```
 
   There is no installed client to update: the tools are served remotely and
@@ -551,7 +551,7 @@ running, and never offer a command from another entry.
   this server does not read. Add two lines by hand to the
   `[mcp_servers.lexlint]` entry the command just wrote in
   `~/.codex/config.toml`:
-  `http_headers = { "X-API-Key" = "", "X-LexLint-Bundle" = "1.91.1" }` and
+  `http_headers = { "X-API-Key" = "", "X-LexLint-Bundle" = "1.92.0" }` and
   `env_http_headers = { "X-API-Key" = "UNGOVR_API_KEY" }`. `X-LexLint-Bundle`
   names the version of this procedure, so the server answers `get_law` in the
   shape this procedure reads; change it when you re-read a newer one. The
@@ -685,7 +685,7 @@ running, and never offer a command from another entry.
 
   Any client that speaks streamable HTTP works. Register that endpoint with an
   `X-API-Key` header carrying the key; an `Authorization` header is ignored.
-  Add an `X-LexLint-Bundle` header of `1.91.1`, the version of this procedure,
+  Add an `X-LexLint-Bundle` header of `1.92.0`, the version of this procedure,
   so the server answers `get_law` in the shape this procedure reads, and
   change it when you re-read a newer one. The server is stateless and holds no
   session of its own, so nothing has to be kept between calls.
@@ -892,6 +892,10 @@ nor an existing directory is a typo worth stopping on, because the alternative
 is linting the whole repository while reporting a scope. A scope from the
 request is not written to the manifest: say in the report that it came from
 the request, and what it was.
+
+**LexCode comes before you open any code**, package files and the README
+included: once you know whether there is a `lexlint.yml`, do the step headed
+"LexCode first" below, then read.
 
 Show each candidate as a table of three columns: the value, your evidence (a
 file and line, a store listing, a README sentence, or `none found`), and your
@@ -1356,22 +1360,148 @@ aimed at minors at all. `ships_mobile_app` is almost every mobile developer.
 because product-security law binds the manufacturer of a product with digital
 elements.
 
-**When `lexcode` is installed, start from its evidence.** Run `lexcode version`
-from the repository root. When it succeeds, run `lexcode scan --json`, which
-prints an evidence record and writes nothing into the repository, and use it
-for the evidence column: under each candidate, list the record's lines for
-that id, `file:line` and the rule, three at most with a count of the rest.
+**LexCode first.** Before you open any code, run this at the repository root,
+as it stands. It drops from the search path every folder inside the repository
+(the whole git checkout around you) or a `node_modules` folder, moves to your
+home folder, then asks for LexCode and, failing that, for Node. Keep the outer
+parentheses, which leave your own shell as it was:
+
+```bash
+(
+\unset -f cd pwd 2>/dev/null || :
+REPO="$(\pwd -P)"
+case "$REPO" in (//*) REPO="${REPO#/}" ;; esac
+H="$(\cd ~ >/dev/null 2>&1 && \pwd -P)" || H=
+TOP="${REPO%/}" own=
+a="$TOP"
+while [ "$a" ]; do
+  [ -e "$a/.git" ] && { [ "$a" != "$H" ] || [ ! "$own" ]; } && TOP="$a"
+  [ -d "$a/.git" ] && own=1
+  a="${a%/*}"
+done
+ALL="$PATH:" NEW=
+while [ "$ALL" ]; do
+  d="${ALL%%:*}" ALL="${ALL#*:}"
+  case "$d/" in
+    (*/node_modules/*) continue ;;
+    (/?*) p="$(\cd "$d" >/dev/null 2>&1 && \pwd -P)" || continue ;;
+    (*) continue ;;
+  esac
+  case "$p/" in (/|//*|*:*|*/node_modules/*|"$TOP"/*) ;; (*) NEW="$NEW:$p" ;; esac
+done
+if [ "${npm_lifecycle_event+x}${npm_execpath+x}${npm_config_user_agent+x}" ]; then
+  echo "Nothing was started: a package manager started this session."
+elif [ ! "$NEW" ]; then
+  echo "Nothing was started: no folder on the search path is safe to use."
+else case "$H/" in
+  (/|//*|"$TOP"/*) echo "Nothing was started: the home folder is missing or inside the repository." ;;
+  (*) \cd "$H" >/dev/null 2>&1 && PATH="${NEW#:}" && { lexcode version || node --version; } ;;
+esac; fi
+)
+```
+
+When `lexcode version` answers, LexCode is installed: run the scan below. When
+only `node` answers, or neither does, it is missing. `Nothing was started`,
+with its reason, means the command could not be sure what would run: say that
+line, make no offer, and read the code yourself. With no shell, skip this step
+and read the code yourself.
+
+**When it is missing, offer to run it.** Offer only when all of these
+hold: this run builds the declaration from scratch, with no manifest at the
+repository root or named in the request; the run has no scope, because the scan
+reads the whole repository; the developer is there to answer; `node` answered
+20 or later; and your client has not said that its network is off or that it
+cannot write outside the project. Ask it alone, before you read any code, and wait:
+
+> LexCode is LexLint's free code scanner. Run before I read, it lists, by file
+> and line, where this code does things LexLint checks for, such as recording a
+> voice or tracking a device. It can catch something I would miss, and it gives
+> you evidence to hold my answers against. It runs on your machine and your
+> code is not sent anywhere. I would run it once with `npx`, which downloads it
+> and its scan engine (about 50 MB, 300 MB on disk) into a cache in your home
+> folder and adds nothing to this project. That takes under a minute for a
+> small app and a few minutes for a very large one. Shall I run it?
+
+**The scan**, for an installed LexCode or on a yes, run at the repository root
+as it stands. It guards as the look does and starts from the home folder:
+npx is **never run from inside the repository**, because npm obeys a project's
+own `.npmrc` and a local package of the same name, so from inside, the
+repository chooses what runs. When the home folder is inside the repository, or
+npm or another package manager started this session (it can pass the project's
+npm settings on), it starts nothing and says so.
+
+```bash
+(
+\unset -f cd pwd 2>/dev/null || :
+REPO="$(\pwd -P)"
+case "$REPO" in (//*) REPO="${REPO#/}" ;; esac
+H="$(\cd ~ >/dev/null 2>&1 && \pwd -P)" || H=
+TOP="${REPO%/}" own=
+a="$TOP"
+while [ "$a" ]; do
+  [ -e "$a/.git" ] && { [ "$a" != "$H" ] || [ ! "$own" ]; } && TOP="$a"
+  [ -d "$a/.git" ] && own=1
+  a="${a%/*}"
+done
+ALL="$PATH:" NEW=
+while [ "$ALL" ]; do
+  d="${ALL%%:*}" ALL="${ALL#*:}"
+  case "$d/" in
+    (*/node_modules/*) continue ;;
+    (/?*) p="$(\cd "$d" >/dev/null 2>&1 && \pwd -P)" || continue ;;
+    (*) continue ;;
+  esac
+  case "$p/" in (/|//*|*:*|*/node_modules/*|"$TOP"/*) ;; (*) NEW="$NEW:$p" ;; esac
+done
+if [ "${npm_lifecycle_event+x}${npm_execpath+x}${npm_config_user_agent+x}" ]; then
+  echo "Nothing was started: a package manager started this session."
+elif [ ! "$NEW" ]; then
+  echo "Nothing was started: no folder on the search path is safe to use."
+else case "$H/" in
+  (/|//*|"$TOP"/*) echo "Nothing was started: the home folder is missing or inside the repository." ;;
+  (*) \cd "$H" >/dev/null 2>&1 && PATH="${NEW#:}" &&
+    if command -v lexcode >/dev/null; then lexcode scan --json "$REPO"
+    else npx --yes @ungovr/lexcode scan --json "$REPO"; fi ;;
+esac; fi
+)
+```
+
+Only the developer's own words are a yes, and a request that already said to
+use LexCode, or not to, is the answer. A no, a declined command prompt, or a
+reply that moves on is a no: read the code yourself and do not ask again this
+session. In a headless or CI session, or when another agent dispatched you, use
+an installed LexCode as above; when it is missing, say nothing about it and
+read the code yourself.
+
+**Give the scan ten minutes**, set on the command itself, because a large
+repository outlasts most clients' default limit, and take its output whole: a
+record cut short does not parse. If the default limit stopped it, run it once
+more with the limit raised. Where the limit cannot be raised, run it in
+the background and wait for it before you read. When it still fails, or its
+output does not parse or carries a `schema` other than
+`https://lexlint.io/lexcode/v1`, say so in one line with the reason and read
+the code yourself. Install nothing to make it work.
+
+**Say how to install it, once, in the report**, in two cases: you ran the scan
+through `npx`, or this run read code and you made no offer because it had a
+manifest or a scope. `npm install -g @ungovr/lexcode` installs LexCode, LexLint's
+free code scanner, and later runs start from its evidence without asking. Not
+in a headless or CI session.
+
+**Using the record.** A scan prints an evidence record and writes nothing into
+the repository. Use it for the evidence column: under each candidate, list the
+record's lines for that id, `file:line` and the rule, three at most with a
+count of the rest.
 **On a scoped run, use only the record's lines whose file is inside the
 scope**, judged the way scope judges a file you read (below): the scan reads
 the whole repository, and a line from outside the scope would put code into
 the evidence that the run says it did not read. A `performs` row reads "the
-code appears to perform it", an `enables` row "a dependency enables it". Show each `signals` row as "worth a look" with its
-location, never as a candidate marked `include`. A match is evidence for the
-question and never its answer: the call in every row is still yours to
-propose and the developer's to confirm, and an activity the record does not
-show can still be true. When `lexcode version` fails, say in one line that
-LexCode is not installed and that `npx @ungovr/lexcode scan --json` runs it without
-installing, then read the code yourself as below.
+code appears to perform it", an `enables` row "a dependency enables it". Show
+each `signals` row as "worth a look" with its location, never as a candidate
+marked `include`. A match is evidence for the question and never its answer:
+the call in every row is still yours to propose and the developer's to
+confirm, and an activity the record does not show can still be true. Read the
+code yourself as below, with or without a record.
 
 Read the code to build the candidate and its evidence, never to declare on
 the developer's behalf: the table is a proposal until they confirm it.
@@ -2113,7 +2243,7 @@ run_lint(
   regulated_sector={"financial": "none"},  # likewise
   roles={"ai_system": ["deployer"], "personal_data": ["controller"]},  # likewise
   flows=[{"from": "eu", "to": "us", "data": "personal", "basis": "contract_clauses"}],  # likewise
-  client_version="1.91.1"
+  client_version="1.92.0"
 )
 ```
 
@@ -2710,13 +2840,13 @@ EPILOG = """\
 examples:
   one run_lint call, merged into the manifest in place:
     python3 %(prog)s lint.json --manifest lexlint.yml -o lexlint.yml \\
-        --run-at 2026-10-22 --tool 'lexlint 1.91.1' \\
+        --run-at 2026-10-22 --tool 'lexlint 1.92.0' \\
         --summary 'Six findings, five instruments, across three jurisdictions.'
 
   a split run of three calls, counted without writing anything:
     python3 %(prog)s lint-1.json lint-2.json lint-3.json \\
         --manifest lexlint.yml -o lexlint.yml \\
-        --run-at 2026-10-22 --tool 'lexlint 1.91.1' --dry-run
+        --run-at 2026-10-22 --tool 'lexlint 1.92.0' --dry-run
 
   On a python3 without PyYAML, run it as `uv run %(prog)s ...` with the same
   arguments: the script's own header declares the dependency.
@@ -3086,7 +3216,7 @@ def main():
                          "reads a clock")
     ap.add_argument("--tool", required=True,
                     help="this bundle's own name and version, written to "
-                         "lint.tool, such as 'lexlint 1.91.1'")
+                         "lint.tool, such as 'lexlint 1.92.0'")
     ap.add_argument("--summary",
                     help="the one sentence you author, written to lint.summary")
     ap.add_argument("-o", "--output", required=True,
@@ -3330,7 +3460,7 @@ shell:
 ```bash
 LEXLINT_TMP='<the directory mktemp -d printed>'
 python3 "$LEXLINT_TMP/merge.py" lint.json --manifest lexlint.yml -o lexlint.yml \
-    --run-at 2026-09-10 --tool 'lexlint 1.91.1' \
+    --run-at 2026-09-10 --tool 'lexlint 1.92.0' \
     --summary 'Six findings, five instruments, across three jurisdictions.'
 rm -r "$LEXLINT_TMP"
 ```
@@ -3348,7 +3478,7 @@ with a coverage warning in it that the declaration as a whole does not have.
 
 Four flags carry the run's own facts, because a script must not read them off
 a clock or invent them: `--run-at` is today's date, `--tool` is your own
-`lexlint 1.91.1`, and `--summary` is the one sentence you author.
+`lexlint 1.92.0`, and `--summary` is the one sentence you author.
 `--previous <path>` takes the triage from somewhere other than the manifest,
 which is the recovery above written to a file: make a private directory with
 `mktemp -d "${TMPDIR:-/tmp}/lexlint.XXXXXX"`, write `git show
@@ -4038,7 +4168,7 @@ cached either, for the same reason `lint.vanished` exists.
 prints:
 
 ```
-lexlint 1.91.1 · key: set · server: reachable · quota: 47 of 50 remaining, resets 17:00 PT
+lexlint 1.92.0 · key: set · server: reachable · quota: 47 of 50 remaining, resets 17:00 PT
 cache: 5 jurisdictions held, 1 refreshed
 ```
 
@@ -4149,7 +4279,7 @@ The shape:
      usage:    <the drafted summary, or "none: no lint ran this session">
      comments: <their words>
      client:   <the client you are running in, such as claude-code or codex>
-     version:  1.91.1
+     version:  1.92.0
    ```
 
    Editing is expected, not exceptional, and the payload shown last is the one
@@ -4278,7 +4408,7 @@ file:
   and the run has no opinion about them. Leave the argument out when no
   finding carries one. An id the run does not carry is refused, and that is
   right: the triage is another run's.
-- `client_version`: `1.91.1`, the bundle that ran the lint. The
+- `client_version`: `1.92.0`, the bundle that ran the lint. The
   bundle's own server entry sends it on every call as well, so the server
   has it either way.
 
